@@ -3878,6 +3878,7 @@ def _log_bestanden() -> list[dict]:
         {"id": "app_log",          "naam": "App Log (live)",      "pad": basis / "logs" / "app.log"},
         {"id": "lage_temp",        "naam": "Lage Temperatuur",    "pad": basis / "lage_temp_log.txt"},
         {"id": "melkkoppelingen",  "naam": "Melkkoppelingen",     "pad": basis / "melkkoppelingen_log.txt"},
+        {"id": "luchtfilter_nipro","naam": "Luchtfilter Nipro",   "pad": basis / "luchtfilter_nipro_log.txt"},
         {"id": "ccs_wo",           "naam": "CCS Werkorders",      "pad": basis / "logs" / "ccs_wo.log"},
         {"id": "ess_bestelling",   "naam": "ESS Bestellingen",    "pad": basis / "logs" / "ess_bestelling.log"},
     ]

@@ -412,6 +412,22 @@ def save_data(werkorders: list[dict]):
     except Exception as e:
         log.error(f"Melkkoppelingen check fout: {e}")
 
+    # ── Nipro luchtfilter-PO's automatisch afwerken (GOED, > 5 dagen na geplande datum) ──
+    try:
+        from wo_luchtfilter_nipro import (filter_te_verwerken as luchtfilter_filter,
+                                          verwerk_alle as luchtfilter_verwerk_alle)
+        if luchtfilter_filter(werkorders):
+            def _run_luchtfilter():
+                try:
+                    asyncio.run(luchtfilter_verwerk_alle(werkorders))
+                except Exception as e:
+                    log.error(f"Luchtfilter Nipro verwerking fout: {e}")
+            import threading as _threading
+            _threading.Thread(target=_run_luchtfilter, daemon=True, name="luchtfilter-wo").start()
+            log.info("Luchtfilter Nipro WO verwerking gestart op achtergrond")
+    except Exception as e:
+        log.error(f"Luchtfilter Nipro check fout: {e}")
+
 
 # ---------------------------------------------------------------------------
 # Entry points

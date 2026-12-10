@@ -5,6 +5,22 @@ Dit bestand is gestart op 17/09/2026 — wijzigingen van vóór die datum staan
 niet met terugwerkende kracht vermeld (zie `git log` voor de volledige
 historiek).
 
+## 2026-12-10
+
+### Nipro luchtfilter-PO's automatisch afwerken (nieuw: `wo_luchtfilter_nipro.py`)
+- Nieuwe automatische verwerker, naast Lage Temperatuur en Melkkoppelingen, die na elke
+  scrape de PO-werkorders "Reinigen luchtfilter" voor Nipro (Surdial-X, PO freq 3 M)
+  afwerkt. Een WO komt in aanmerking als: status **GOED**, type **PO**, omschrijving bevat
+  "Reinigen luchtfilter" én "NIPRO", en de geplande datum is **meer dan 5 dagen** geleden
+  (de scrape geeft enkel de geplande datum, niet sinds wanneer een WO op GOED staat).
+- Afwerking: uitvoerder `rbruyn1` → opslaan (INUITV) → rapportage-tab → taakvinkje "Ja"
+  aanzetten → opmerking "Filter gereinigd" → oplossing aanvinken → **1 uur** op
+  `rbruyn1` → UITGEV → definitief opslaan → eindstatus controleren.
+- Enkel op de hoofdscraper-pc (zoals Lage Temperatuur); elke WO max. één keer per sessie.
+- Instellingen (sleutelwoorden, aantal dagen, uitvoerder, uren, opmerking) staan bovenaan
+  `wo_luchtfilter_nipro.py`. Eigen logbestand `luchtfilter_nipro_log.txt`, zichtbaar op de
+  logpagina onder "Luchtfilter Nipro".
+
 ## 2026-11-20
 
 ### Snelle werkorder — uitvoerder en werkuren op de echte gebruiker

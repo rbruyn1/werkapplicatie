@@ -109,6 +109,7 @@ werkorder-dashboard/
 ├── wo_service_rapport.py     Service-rapport PDF's inlezen + SN/T-nummer/WO-flow
 ├── wo_lage_temperatuur.py    Automatische afhandeling "Lage Temperatuur"-WO's (di/do/za)
 ├── wo_melkkoppelingen.py     Automatische afhandeling "melkkoppelingen"-WO's
+├── wo_luchtfilter_nipro.py   Automatische afhandeling Nipro "Reinigen luchtfilter"-PO's (GOED, > 5 dagen na geplande datum)
 ├── ess_bestelling.py         Automatische ESS-bestelling bij CCS-container-vervanging
 ├── dialyse_resultaten.py     Dialyse-staalname-resultaten opzoeken/verzenden
 ├── import_excel.py           Eenmalige/handmatige import vanuit het Thuisdialyse Excel-sheet

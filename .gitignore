@@ -31,6 +31,7 @@ snelle_werkorder_log.json
 thuisdialyse.json
 lage_temp_log.txt
 melkkoppelingen_log.txt
+luchtfilter_nipro_log.txt
 
 # Losse dubbels van templates/*.html (Flask leest enkel uit templates/)
 /logs.html
