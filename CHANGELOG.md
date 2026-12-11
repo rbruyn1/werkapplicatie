@@ -19,7 +19,13 @@ historiek).
   `static/fonts/`, SIL Open Font License) staat in de vrije ruimte van de werkbalk tussen de
   Com-Server-knop en de radio. Ook dit is een overlay: verschuift niets, en past de lettergrootte aan
   de beschikbare ruimte aan of verdwijnt als er te weinig plaats is. De werkbalk zelf krijgt een warme tint.
-- Op alle pagina's behalve de afdrukpagina met ticketten (`ro_ticketten`); in print verdwijnen snoer en groet.
+- **Dashboard-bling:** een zacht sneeuwgordijn (ijsblauwe stipjes, sneeuwkristallen en enkele gouden
+  glitterstipjes) dat door de header en werkbalk valt en **aan de onderkant van de werkbalk dooft**: boven
+  de tabellen en meetwaarden valt niets, zodat data leesbaar blijft. Daarnaast willekeurige glinsters op
+  lege plekken (nooit op knoppen of tekst), af en toe een vallende ster en een zachte gouden gloed op de
+  groet. Alles is klik-doorlaatbaar, pauzeert in een verborgen tabblad en staat uit bij "minder beweging"
+  in Windows. Intensiteit en tempo staan bovenaan `kerst.js` (`BLING`, `SNEEUW_PER_1000PX`, ...).
+- Op alle pagina's behalve de afdrukpagina met ticketten (`ro_ticketten`); in print verdwijnt alles.
 - Uitzetten: klik op een lampje (wordt onthouden in die browser). Terug aan of buiten de periode
   bekijken: `?kerst=aan` achter de URL; `?kerst=uit` zet hem uit. Periode en kleuren staan bovenaan
   `kerst.js`. Respecteert "minder beweging" (dan geen flikkering).
