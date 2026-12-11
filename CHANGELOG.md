@@ -7,6 +7,19 @@ historiek).
 
 ## 2026-12-10
 
+### Kerstlook (nieuw: `static/kerst.js`)
+- Zachte kerstlook die **elk jaar automatisch** actief is van **10 december t/m 5 januari** (over
+  de jaargrens heen, geen jaartal in de code): warme neutrale tinten (achtergrond, randen, grijze
+  tekst) en een dun lichtsnoer met kleine sterretjes bovenaan het scherm.
+- **De indeling blijft ongewijzigd:** het snoer ligt als overlay in de 14px padding van de header,
+  verschuift geen enkel element en blokkeert geen klikken (behalve de lampjes zelf). Per pagina
+  gecontroleerd: geen enkel element verschoven. Statuskleuren (groen/rood/oranje/geel) en de
+  accentkleur blijven ongewijzigd, zodat statussen leesbaar blijven.
+- Op alle pagina's behalve de afdrukpagina met ticketten (`ro_ticketten`); in print verdwijnt het snoer.
+- Uitzetten: klik op een lampje (wordt onthouden in die browser). Terug aan of buiten de periode
+  bekijken: `?kerst=aan` achter de URL; `?kerst=uit` zet hem uit. Periode en kleuren staan bovenaan
+  `kerst.js`. Respecteert "minder beweging" (dan geen flikkering).
+
 ### Nipro luchtfilter-PO's automatisch afwerken (nieuw: `wo_luchtfilter_nipro.py`)
 - Nieuwe automatische verwerker, naast Lage Temperatuur en Melkkoppelingen, die na elke
   scrape de PO-werkorders "Reinigen luchtfilter" voor Nipro (Surdial-X, PO freq 3 M)
