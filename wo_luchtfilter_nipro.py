@@ -18,8 +18,13 @@ Logica:
   - Enkel op de hoofdscraper-pc (scraper.lock), zodat twee pc's niet
     dezelfde WO tegelijk afwerken.
 
-Deduplicatie: per WO-ID wordt bijgehouden of die al verwerkt is (in-memory,
-reset bij herstart).
+Serieel: per run wordt telkens ÉÉN WO afgewerkt. Daarna volgt een refresh
+(nieuwe scrape), die de volgende WO oppakt, enzovoort. Er draait nooit meer dan
+één run tegelijk, zodat processen en logregels niet door elkaar lopen.
+
+Deduplicatie: per WO-ID wordt bijgehouden of die al verwerkt is, of mislukt is
+(in-memory, reset bij herstart). Een mislukte WO wordt in die sessie niet
+opnieuw geprobeerd, zodat hij de wachtrij niet blokkeert.
 """
 
 import asyncio
@@ -110,7 +115,13 @@ def _is_hoofdscraper() -> bool:
 
 # ── In-memory set van al verwerkte WO-ID's ────────────────────────────────────
 _verwerkt: set[str] = set()
+_mislukt: set[str] = set()   # mislukt in deze sessie -> niet opnieuw proberen
 _verwerkt_lock = threading.Lock()
+# Slot dat zorgt dat er maximaal ÉÉN run tegelijk draait (serieel). Een volgende
+# scrape (elke 5 min) slaat gewoon over zolang er nog een run bezig is, en pakt
+# de resterende WO's op na afloop. Zo werken nooit twee browsers tegelijk aan
+# dezelfde WO en blijft de log leesbaar.
+_run_slot = threading.Lock()
 
 
 def _parse_datum(tekst: str) -> date | None:
@@ -145,20 +156,28 @@ def filter_te_verwerken(werkorders: list[dict]) -> list[dict]:
     """Geeft de luchtfilter-WO's terug die nog verwerkt moeten worden."""
     if not _is_hoofdscraper():
         return []
+    if _run_slot.locked():
+        return []  # vorige run loopt nog; volgende scrape probeert het opnieuw
     kandidaten = [wo for wo in werkorders if is_luchtfilter_wo(wo)]
     if kandidaten:
         _schrijf_log(f"Scrape: {len(kandidaten)} luchtfilter WO('s) in aanmerking: "
                      f"{[w['wo_id'] for w in kandidaten]}")
     with _verwerkt_lock:
-        te_doen = [wo for wo in kandidaten if wo.get("wo_id") not in _verwerkt]
+        te_doen = [wo for wo in kandidaten
+                   if wo.get("wo_id") not in _verwerkt and wo.get("wo_id") not in _mislukt]
     if kandidaten and not te_doen:
-        _schrijf_log("Alle gevonden WO's zijn al verwerkt in deze sessie — overgeslagen")
+        _schrijf_log("Alle gevonden WO's zijn al verwerkt of mislukt in deze sessie — overgeslagen")
     return te_doen
 
 
 def markeer_verwerkt(wo_id: str):
     with _verwerkt_lock:
         _verwerkt.add(wo_id)
+
+
+def markeer_mislukt(wo_id: str):
+    with _verwerkt_lock:
+        _mislukt.add(wo_id)
 
 
 # ── Playwright: WO afwerken ───────────────────────────────────────────────────
@@ -354,19 +373,41 @@ async def verwerk_luchtfilter_wo(page, wo_id: str, stap_log=None) -> dict:
 
 async def verwerk_alle(werkorders: list[dict], stap_log=None) -> list[dict]:
     """
-    Login eenmalig, verwerk alle gevonden luchtfilter-WO's sequentieel.
+    Werkt telkens ÉÉN luchtfilter-WO af (de eerstvolgende), en vraagt daarna een
+    refresh aan; de nieuwe scrape start de run voor de volgende WO.
+    Maximaal één run tegelijk (zie _run_slot).
     """
-    from wo_ro_staalname import login, PS_HEADLESS
-    from playwright.async_api import async_playwright
-
     if not _is_hoofdscraper():
         return []
 
-    with _verwerkt_lock:
-        te_verwerken = [wo for wo in werkorders
-                        if is_luchtfilter_wo(wo) and wo.get("wo_id") not in _verwerkt]
-    if not te_verwerken:
+    # Serieel: is er al een run bezig, dan doet deze niets; de volgende scrape
+    # pakt de resterende WO's op na afloop.
+    if not _run_slot.acquire(blocking=False):
         return []
+    resultaten: list[dict] = []
+    try:
+        with _verwerkt_lock:
+            te_verwerken = [wo for wo in werkorders
+                            if is_luchtfilter_wo(wo)
+                            and wo.get("wo_id") not in _verwerkt
+                            and wo.get("wo_id") not in _mislukt][:1]
+        if te_verwerken:
+            resultaten = await _verwerk_lijst(te_verwerken, stap_log)
+    finally:
+        _run_slot.release()
+
+    # Refresh pas NA vrijgave van het slot, zodat de scrape die erop volgt de
+    # volgende WO meteen kan oppakken. Niet bij een mislukte login (lege
+    # resultaten), anders ontstaat een lus van loginpogingen.
+    if resultaten:
+        _trigger_refresh()
+    return resultaten
+
+
+async def _verwerk_lijst(te_verwerken: list[dict], stap_log=None) -> list[dict]:
+    """Werkt de WO's één voor één af (zie verwerk_alle)."""
+    from wo_ro_staalname import login, PS_HEADLESS
+    from playwright.async_api import async_playwright
 
     def log_(msg):
         _schrijf_log(msg)
@@ -385,7 +426,7 @@ async def verwerk_alle(werkorders: list[dict], stap_log=None) -> list[dict]:
             _schrijf_log("Login poging...")
             if not await login(page, log_):
                 _schrijf_log("❌ Login mislukt — luchtfilter WO's niet verwerkt")
-                return [{"ok": False, "wo_id": w["wo_id"], "fout": "Login mislukt"} for w in te_verwerken]
+                return []  # geen refresh-lus bij login-problemen; volgende scrape probeert opnieuw
             _schrijf_log("✓ Login geslaagd")
 
             for wo in te_verwerken:
@@ -398,14 +439,16 @@ async def verwerk_alle(werkorders: list[dict], stap_log=None) -> list[dict]:
                         markeer_verwerkt(wo_id)
                         _schrijf_log(f"══ WO {wo_id} ✓ KLAAR — eindstatus: {res['status']} ══")
                     else:
-                        _schrijf_log(f"══ WO {wo_id} ❌ MISLUKT: {res['fout']} ══")
+                        markeer_mislukt(wo_id)
+                        _schrijf_log(f"══ WO {wo_id} ❌ MISLUKT: {res['fout']} — "
+                                     f"in deze sessie niet opnieuw geprobeerd ══")
                 except Exception as exc:
-                    _schrijf_log(f"══ WO {wo_id} ❌ UITZONDERING: {exc} ══")
+                    markeer_mislukt(wo_id)
+                    _schrijf_log(f"══ WO {wo_id} ❌ UITZONDERING: {exc} — "
+                                 f"in deze sessie niet opnieuw geprobeerd ══")
                     resultaten.append({"ok": False, "wo_id": wo_id, "fout": str(exc)})
         finally:
             await browser.close()
 
     _schrijf_log(f"EINDE — {sum(1 for r in resultaten if r['ok'])}/{len(resultaten)} geslaagd")
-    if any(r["ok"] for r in resultaten):
-        _trigger_refresh()
     return resultaten

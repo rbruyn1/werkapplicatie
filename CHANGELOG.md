@@ -17,6 +17,10 @@ historiek).
   aanzetten → opmerking "Filter gereinigd" → oplossing aanvinken → **1 uur** op
   `rbruyn1` → UITGEV → definitief opslaan → eindstatus controleren.
 - Enkel op de hoofdscraper-pc (zoals Lage Temperatuur); elke WO max. één keer per sessie.
+- **Serieel:** per run wordt telkens één WO afgewerkt, daarna volgt een refresh die de volgende
+  oppakt. Er draait nooit meer dan één run tegelijk, dus processen en logregels lopen niet
+  meer door elkaar. Een mislukte WO wordt in die sessie niet opnieuw geprobeerd (blokkeert de
+  wachtrij niet); bij een mislukte login volgt geen refresh (geen lus van loginpogingen).
 - Instellingen (sleutelwoorden, aantal dagen, uitvoerder, uren, opmerking) staan bovenaan
   `wo_luchtfilter_nipro.py`. Eigen logbestand `luchtfilter_nipro_log.txt`, zichtbaar op de
   logpagina onder "Luchtfilter Nipro".
