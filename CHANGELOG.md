@@ -15,7 +15,11 @@ historiek).
   verschuift geen enkel element en blokkeert geen klikken (behalve de lampjes zelf). Per pagina
   gecontroleerd: geen enkel element verschoven. Statuskleuren (groen/rood/oranje/geel) en de
   accentkleur blijven ongewijzigd, zodat statussen leesbaar blijven.
-- Op alle pagina's behalve de afdrukpagina met ticketten (`ro_ticketten`); in print verdwijnt het snoer.
+- **Dashboard:** de tekst "Prettige feestdagen" (lettertype Dancing Script, lokaal meegeleverd in
+  `static/fonts/`, SIL Open Font License) staat in de vrije ruimte van de werkbalk tussen de
+  Com-Server-knop en de radio. Ook dit is een overlay: verschuift niets, en past de lettergrootte aan
+  de beschikbare ruimte aan of verdwijnt als er te weinig plaats is. De werkbalk zelf krijgt een warme tint.
+- Op alle pagina's behalve de afdrukpagina met ticketten (`ro_ticketten`); in print verdwijnen snoer en groet.
 - Uitzetten: klik op een lampje (wordt onthouden in die browser). Terug aan of buiten de periode
   bekijken: `?kerst=aan` achter de URL; `?kerst=uit` zet hem uit. Periode en kleuren staan bovenaan
   `kerst.js`. Respecteert "minder beweging" (dan geen flikkering).

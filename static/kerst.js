@@ -11,6 +11,10 @@
  *   - Een dun lichtsnoer met kleine sterretjes in de bovenste 14px van het
  *     scherm. Dat is de padding van de header: het ligt er enkel over, schuift
  *     niets op en onderschept geen klikken (behalve de lampjes zelf).
+ *   - Enkel op het dashboard: de tekst "Prettige feestdagen" in de vrije ruimte van
+ *     de werkbalk (tussen de Com-Server-knop en de radio). Ook die ligt er als
+ *     overlay over; ze past zich aan de beschikbare ruimte aan en verdwijnt als
+ *     die te klein is. Lettertype: Dancing Script (SIL OFL, static/fonts/).
  *   - Geen extra elementen in de pagina-indeling, geen bibliotheken.
  *
  * Uitzetten / aanzetten:
@@ -28,6 +32,9 @@
   var KLEUREN = ['#c0392b', '#e8a317', '#2e7d4f', '#d9822b']; // rood, goud, groen, warm oranje
   var SEGMENT_BREEDTE = 44;             // px per lampje
   var STER_ELKE = 7;                    // elk 7e item is een sterretje
+  var GROET = 'Prettige feestdagen';    // tekst in de werkbalk van het dashboard
+  var GROET_MARGE = 24;                 // px vrije ruimte tot de knoppen links en rechts
+  var GROET_GROOTTES = [30, 26, 22, 18];// probeert deze lettergroottes (px), van groot naar klein
   // ────────────────────────────────────────────────────────────────────────────
 
   function inPeriode(nu) {
@@ -61,6 +68,14 @@
     ':root.kerstlook header { border-bottom-color:#dcc0a0; }',
     ':root.kerstlook body { background:var(--bg); }',   // ook pagina\'s met vaste achtergrondkleur
 
+    // werkbalk van het dashboard: warme tint i.p.v. het koele blauwgrijs
+    ':root.kerstlook .statusbar { background:#f1e6d6; }',
+    '@font-face { font-family:"Dancing Script"; src:url("/static/fonts/DancingScript.ttf") format("truetype");',
+    '  font-weight:400 700; font-display:swap; }',
+    '#kerst-groet { position:fixed; z-index:120; display:flex; align-items:center; justify-content:center;',
+    '  pointer-events:none; white-space:nowrap; overflow:hidden; visibility:hidden; font-weight:700;',
+    '  font-family:"Dancing Script","Segoe Script","Brush Script MT",cursive; color:#a52a2a;',
+    '  text-shadow:0 1px 0 rgba(255,255,255,.75); }',
     '#kerst-lichtjes { position:fixed; top:0; left:0; right:0; height:14px; z-index:150;',
     '  display:flex; overflow:hidden; pointer-events:none; }',
     '#kerst-lichtjes .ks { position:relative; flex:0 0 ' + SEGMENT_BREEDTE + 'px; height:14px; }',
@@ -77,7 +92,7 @@
     '  background:#e8a317; clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }',
     '@keyframes kerst-twinkle { 0%,100% { opacity:1; } 50% { opacity:.45; } }',
     '@media (prefers-reduced-motion: reduce) { #kerst-lichtjes .kb { animation:none; } }',
-    '@media print { #kerst-lichtjes { display:none !important; } }'
+    '@media print { #kerst-lichtjes, #kerst-groet { display:none !important; } }'
   ].join('\n');
 
   var stijl = document.createElement('style');
@@ -111,10 +126,74 @@
     wachtend = setTimeout(bouw, 150);
   });
 
+  // ── Groet in de werkbalk (enkel waar #statusbar bestaat = dashboard) ────────
+  var stopGroet = function () {};
+  (function startGroet() {
+    var balk = document.getElementById('statusbar');
+    if (!balk) return;
+
+    var groet = document.createElement('div');
+    groet.id = 'kerst-groet';
+    groet.setAttribute('aria-hidden', 'true');
+    groet.textContent = GROET;
+    document.body.appendChild(groet);
+
+    function verberg() { groet.style.visibility = 'hidden'; }
+
+    // De werkbalk wordt bij elke filterklik/refresh volledig opnieuw opgebouwd,
+    // daarom hangt de groet er niet in maar erboven en meten we telkens opnieuw.
+    function plaats() {
+      var cs = document.getElementById('cs-btn');
+      var radio = balk.querySelector('.radio-wrap');
+      if (!cs || !radio) return verberg();
+
+      var b = balk.getBoundingClientRect(),
+          l = cs.getBoundingClientRect(),
+          r = radio.getBoundingClientRect();
+      // staan knop en radio niet op dezelfde rij (balk gewrapt), dan geen groet
+      if (!(l.bottom > r.top && r.bottom > l.top)) return verberg();
+
+      var vrij = r.left - l.right - 2 * GROET_MARGE;
+      if (vrij < 60) return verberg();
+
+      groet.style.left = (l.right + GROET_MARGE) + 'px';
+      groet.style.width = vrij + 'px';
+      groet.style.top = b.top + 'px';
+      groet.style.height = b.height + 'px';
+
+      for (var i = 0; i < GROET_GROOTTES.length; i++) {
+        groet.style.fontSize = GROET_GROOTTES[i] + 'px';
+        if (groet.scrollWidth <= groet.clientWidth) {
+          groet.style.visibility = 'visible';
+          return;
+        }
+      }
+      verberg();   // past zelfs op de kleinste grootte niet
+    }
+
+    var waarnemer = new MutationObserver(plaats);
+    waarnemer.observe(balk, { childList: true, subtree: true });
+    window.addEventListener('resize', plaats);
+    var groottewaarnemer = null;
+    if (window.ResizeObserver) { groottewaarnemer = new ResizeObserver(plaats); groottewaarnemer.observe(balk); }
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('700 26px "Dancing Script"').then(plaats, plaats);
+    }
+    plaats();
+
+    stopGroet = function () {
+      waarnemer.disconnect();
+      if (groottewaarnemer) groottewaarnemer.disconnect();
+      window.removeEventListener('resize', plaats);
+      groet.remove();
+    };
+  })();
+
   // klik op een lampje -> look uit
   snoer.addEventListener('click', function (e) {
     if (!e.target.classList.contains('kb')) return;
     schrijf(OPSLAG_SLEUTEL, '1');
+    stopGroet();
     snoer.remove();
     stijl.remove();
     document.documentElement.classList.remove('kerstlook');
