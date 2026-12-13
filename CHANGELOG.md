@@ -5,6 +5,27 @@ Dit bestand is gestart op 17/09/2026 — wijzigingen van vóór die datum staan
 niet met terugwerkende kracht vermeld (zie `git log` voor de volledige
 historiek).
 
+## 2026-12-11
+
+### Seizoenslooks voor alle feestdagen + configuratiemenu (nieuw: `static/seizoen.js`, voorbereid)
+- Nieuwe seizoensmotor die `kerst.js` vervangt, met vijf thema's die elk jaar vanzelf aan- en uitgaan:
+  **Kerst** (10 dec t/m 5 jan), **Sinterklaas** (15 nov t/m 6 dec), **Halloween** (24 t/m 31 okt),
+  **Pasen** (14 dagen vóór paaszondag t/m paasmaandag, elk jaar uitgerekend) en
+  **Nationale feestdag** (14 t/m 21 juli). Per thema eigen kleuren, snoer (lampjes, eitjes,
+  vlaggetjes), groet, lettertype (lokaal in `static/fonts/`, SIL OFL) en bling: o.a. pepernoten en
+  gouden sterren, gloeiende vonken met vleermuizen en spinnetjes, bloemblaadjes en een hoppende haas,
+  confetti en vuurwerk in zwart-geel-rood.
+- **Configuratiemenu per browser:** klein tandwiel links boven in de lege header-marge. Hoofdschakelaar,
+  per thema aan/uit (geldt voor die periode; volgend jaar weer aan), "Voorbeeld" per thema, en beweging
+  Uit / Rustig / Vol. Voorbeeld ook via de URL: `?thema=kerst|sinterklaas|halloween|pasen|nationale`.
+- Dezelfde regels als bij kerst: alles is een overlay, de indeling verschuift niet (per thema op alle
+  7 pagina's en 2 breedtes vergeleken), de bling dooft aan de onderkant van de werkbalk, en bij
+  "minder beweging" in Windows staat de beweging uit. Een dashboard dat dagenlang openstaat, schakelt
+  om middernacht zelf naar het juiste thema.
+- Overgenomen: de oude "lampje uit"-vlag van `kerst.js` geldt eenmalig voor de eerstvolgende kerstperiode.
+- **Nog niet actief:** de pagina's laden voorlopig nog `kerst.js`. Na de kerstperiode worden de 7
+  `<script>`-regels omgezet naar `seizoen.js` en wordt `kerst.js` verwijderd.
+
 ## 2026-12-10
 
 ### Kerstlook (nieuw: `static/kerst.js`)
