@@ -282,6 +282,7 @@
         <tr style="text-align:left;border-bottom:1px solid var(--border)">
           <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;white-space:nowrap;">DATUM</th>
           <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;white-space:nowrap;">TOESTEL (T-NR)</th>
+          <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;white-space:nowrap;">ROEPNAAM</th>
           <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;">PROBLEEMMELDING</th>
           <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;">OPLOSSING</th>
           <th style="padding:8px 10px;color:var(--muted);font-size:11px;letter-spacing:.5px;white-space:nowrap;">WO-NUMMER</th>
@@ -296,6 +297,7 @@
 
 <script>
   let tNummer = "";
+  let roepnaam = ""; // ingave waarmee tNummer werd opgezocht
   let jobId = null;
   let twZetUitgev = true; // standaard UITGEV, zoals bij Service Rapporten
   let pollTimer = null;
@@ -337,7 +339,13 @@
     document.getElementById("btn-direct").disabled = !(heeftVerkortingsnr && velden);
   }
 
-  document.getElementById("verkortingsnummer").addEventListener("input", updateSubmitBtn);
+  document.getElementById("verkortingsnummer").addEventListener("input", () => {
+    // Andere ingave: het eerder gevonden toestel is niet meer geldig
+    tNummer = "";
+    roepnaam = "";
+    document.getElementById("toestel-info").classList.remove("zichtbaar");
+    updateSubmitBtn();
+  });
   document.getElementById("probleemmelding").addEventListener("input", updateSubmitBtn);
   document.getElementById("oplossing").addEventListener("input", updateSubmitBtn);
   document.getElementById("uren").addEventListener("input", updateSubmitBtn);
@@ -368,6 +376,7 @@
 
       if (data.ok) {
         tNummer = data.t_nummer;
+        roepnaam = verk;
         document.getElementById("toestel-tnummer").textContent = data.t_nummer;
         document.getElementById("toestel-omschr").textContent = data.omschrijving || "";
         document.getElementById("toestel-info").classList.add("zichtbaar");
@@ -407,7 +416,7 @@
       const r = await fetch("/api/toestel-werkorder/maak-wo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t_nummer: tNummer, probleemmelding, oplossing, uren, zet_uitgev: twZetUitgev })
+        body: JSON.stringify({ t_nummer: tNummer, verkortingsnummer: roepnaam, probleemmelding, oplossing, uren, zet_uitgev: twZetUitgev })
       });
       const data = await r.json();
       jobId = data.job_id;
@@ -480,6 +489,7 @@
         // Als T-nummer terugkomt van direct-flow: toon het in de info-box
         if (data.t_nummer && !tNummer) {
           tNummer = data.t_nummer;
+          roepnaam = document.getElementById("verkortingsnummer").value.trim();
           document.getElementById("toestel-tnummer").textContent = data.t_nummer;
           document.getElementById("toestel-omschr").textContent = "";
           document.getElementById("toestel-info").classList.add("zichtbaar");
@@ -552,7 +562,7 @@
       const r = await fetch("/api/toestel-werkorder/log");
       const regels = await r.json();
       if (!Array.isArray(regels) || !regels.length) {
-        body.innerHTML = `<tr><td colspan="6" style="padding:16px 10px;color:var(--muted);text-align:center;">Nog geen snelle werkorders aangemaakt</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" style="padding:16px 10px;color:var(--muted);text-align:center;">Nog geen snelle werkorders aangemaakt</td></tr>`;
         return;
       }
       const url = t => `https://peoplesoftlogistiek.uz.kuleuven.ac.be/psp/FS9PROD_1/EMPLOYEE/ERP/c/UZFM_MENU.UZFM_WERKORDER.GBL?Page=UZFM_WO_ALG&Action=U&BUSINESS_UNIT=POUZL&UZ_WO_ID=${t}&TargetFrameName=None`;
@@ -560,6 +570,7 @@
         <tr style="border-bottom:1px solid #eef0f6;">
           <td style="padding:8px 10px;white-space:nowrap;color:var(--muted);">${escHTML(rg.datum)}</td>
           <td style="padding:8px 10px;white-space:nowrap;font-weight:600;">${escHTML(rg.t_nummer)}</td>
+          <td style="padding:8px 10px;white-space:nowrap;font-weight:600;">${escHTML(rg.verkortingsnummer) || "—"}</td>
           <td style="padding:8px 10px;max-width:260px;">${escHTML(rg.probleemmelding)}</td>
           <td style="padding:8px 10px;max-width:300px;color:var(--muted);">${escHTML(rg.oplossing)}</td>
           <td style="padding:8px 10px;white-space:nowrap;">
@@ -568,7 +579,7 @@
           <td style="padding:8px 10px;white-space:nowrap;color:var(--muted);">${escHTML(rg.gebruiker) || "—"}</td>
         </tr>`).join("");
     } catch (e) {
-      body.innerHTML = `<tr><td colspan="6" style="padding:16px 10px;color:var(--muted);text-align:center;">Log kon niet geladen worden</td></tr>`;
+      body.innerHTML = `<tr><td colspan="7" style="padding:16px 10px;color:var(--muted);text-align:center;">Log kon niet geladen worden</td></tr>`;
     }
   }
 

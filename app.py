@@ -2701,6 +2701,7 @@ def api_tw_maak_wo():
     """Start een asynchrone job die de snelle toestel-WO aanmaakt."""
     payload         = request.get_json(force=True) or {}
     t_nummer        = (payload.get("t_nummer") or "").strip()
+    verkortingsnummer = (payload.get("verkortingsnummer") or "").strip()
     probleemmelding = (payload.get("probleemmelding") or "").strip()
     oplossing       = (payload.get("oplossing") or "").strip()
     uren            = (payload.get("uren") or "").strip()
@@ -2734,7 +2735,7 @@ def api_tw_maak_wo():
             if not res.get("ok"):
                 job["fout"] = res.get("fout", "WO aanmaken mislukt")
             elif job["wo_id"]:
-                tw_log_toevoegen(t_nummer, probleemmelding, oplossing, job["wo_id"], gebruiker)
+                tw_log_toevoegen(t_nummer, probleemmelding, oplossing, job["wo_id"], gebruiker, verkortingsnummer)
         except Exception as e:
             job["fout"] = str(e)
         finally:
@@ -2793,7 +2794,7 @@ def api_tw_direct():
             if not res.get("ok"):
                 job["fout"] = res.get("fout", "WO aanmaken mislukt")
             elif job["wo_id"]:
-                tw_log_toevoegen(t_nummer, probleemmelding, oplossing, job["wo_id"], gebruiker)
+                tw_log_toevoegen(t_nummer, probleemmelding, oplossing, job["wo_id"], gebruiker, verkortingsnummer)
         except Exception as e:
             job["fout"] = str(e)
         finally:

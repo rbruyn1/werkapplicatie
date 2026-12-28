@@ -5,6 +5,13 @@ Dit bestand is gestart op 17/09/2026 — wijzigingen van vóór die datum staan
 niet met terugwerkende kracht vermeld (zie `git log` voor de volledige
 historiek).
 
+## 2026-12-28
+
+### Snelle werkorder — roepnaam in het logboek
+- Het logboek toont naast het T-nummer nu ook de roepnaam (verkortingsnummer).
+  Oudere regels en ingaves met een rechtstreeks T-nummer tonen "—".
+- Wordt het invoerveld gewijzigd, dan moet het toestel opnieuw opgezocht worden.
+
 ## 2026-12-11
 
 ### Seizoenslooks voor alle feestdagen + configuratiemenu (nieuw: `static/seizoen.js`)

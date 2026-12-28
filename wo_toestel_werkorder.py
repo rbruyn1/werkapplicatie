@@ -576,7 +576,7 @@ def maak_wo(t_nummer: str, probleemmelding: str, oplossing: str,
 
 
 # ── Log van aangemaakte snelle werkorders ────────────────────────────────────
-# Bijgehouden in snelle_werkorder_log.json: toestelnummer (T-nr), probleemmelding,
+# Bijgehouden in snelle_werkorder_log.json: toestelnummer (T-nr), roepnaam, probleemmelding,
 # oplossing, datum en het aangemaakte WO-nummer. Enkel succesvolle WO's worden gelogd.
 
 _LOG_PAD = Path(__file__).parent / "snelle_werkorder_log.json"
@@ -599,7 +599,7 @@ def tw_log_lezen() -> list[dict]:
 
 
 def tw_log_toevoegen(t_nummer: str, probleemmelding: str, oplossing: str, wo_id: str,
-                      gebruiker: str = "") -> None:
+                      gebruiker: str = "", verkortingsnummer: str = "") -> None:
     """Voeg een regel toe aan het log na een succesvol aangemaakte snelle WO."""
     regels = []
     if _LOG_PAD.exists():
@@ -608,8 +608,11 @@ def tw_log_toevoegen(t_nummer: str, probleemmelding: str, oplossing: str, wo_id:
                 regels = json.load(f)
         except Exception:
             regels = []
+    # Werd rechtstreeks een T-nummer ingegeven, dan is er geen roepnaam
+    roepnaam = "" if _als_tnummer(verkortingsnummer) else verkortingsnummer
     regels.append({
         "t_nummer":        t_nummer,
+        "verkortingsnummer": roepnaam,
         "probleemmelding": probleemmelding,
         "oplossing":       oplossing,
         "wo_id":           wo_id,
