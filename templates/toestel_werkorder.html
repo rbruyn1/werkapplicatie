@@ -557,10 +557,13 @@
 
   // Exacte roepnaam/T-nummer krijgt voorrang (200 toont dan niet ook 2001),
   // anders alles wat met de ingave begint.
+  // "ZH200", "ZH 200" en "200" zijn hetzelfde toestel
+  const twNorm = v => String(v || "").toUpperCase().replace(/\s+/g, "").replace(/^ZH-?/, "");
+
   function filterTwLog() {
-    const q = document.getElementById("tw-log-filter").value.trim().toUpperCase();
+    const q = twNorm(document.getElementById("tw-log-filter").value);
     const sleutels = twRegels.map(rg =>
-      [rg.verkortingsnummer, rg.t_nummer].map(v => String(v || "").toUpperCase()));
+      [rg.verkortingsnummer, rg.t_nummer].map(twNorm));
     const exact = sleutels.some(k => k.includes(q));
     const rijen = document.querySelectorAll("#tw-log-body tr[data-log]");
     let zichtbaar = 0;
