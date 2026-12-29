@@ -276,6 +276,8 @@
 <!-- Log van eerder aangemaakte snelle werkorders -->
 <div class="card" id="tw-log-card" style="max-width:900px;margin-top:24px;">
   <h2 style="font-size:1.05rem;font-weight:600;color:#1a3a5c;margin-bottom:16px;">📋 Log — snelle werkorders</h2>
+  <input type="search" id="tw-log-filter" placeholder="🔍 Filter op roepnaam (of T-nummer)" autocomplete="off"
+         style="width:100%;max-width:320px;padding:8px 10px;margin-bottom:12px;border:1px solid #ccd5e0;border-radius:6px;font:inherit;">
   <div style="overflow-x:auto;">
     <table style="width:100%;border-collapse:collapse;font-size:13px;">
       <thead>
@@ -551,6 +553,27 @@
   }
 
   // ── Log: eerder aangemaakte snelle werkorders ──
+  let twRegels = [];
+
+  // Exacte roepnaam/T-nummer krijgt voorrang (200 toont dan niet ook 2001),
+  // anders alles wat met de ingave begint.
+  function filterTwLog() {
+    const q = document.getElementById("tw-log-filter").value.trim().toUpperCase();
+    const sleutels = twRegels.map(rg =>
+      [rg.verkortingsnummer, rg.t_nummer].map(v => String(v || "").toUpperCase()));
+    const exact = sleutels.some(k => k.includes(q));
+    const rijen = document.querySelectorAll("#tw-log-body tr[data-log]");
+    let zichtbaar = 0;
+    rijen.forEach((tr, i) => {
+      const toon = !q || sleutels[i].some(v => exact ? v === q : v.startsWith(q));
+      tr.style.display = toon ? "" : "none";
+      if (toon) zichtbaar++;
+    });
+    document.getElementById("tw-log-niets").style.display =
+      rijen.length && !zichtbaar ? "" : "none";
+  }
+  document.getElementById("tw-log-filter").addEventListener("input", filterTwLog);
+
   function escHTML(s) {
     return String(s ?? "").replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
@@ -566,8 +589,9 @@
         return;
       }
       const url = t => `https://peoplesoftlogistiek.uz.kuleuven.ac.be/psp/FS9PROD_1/EMPLOYEE/ERP/c/UZFM_MENU.UZFM_WERKORDER.GBL?Page=UZFM_WO_ALG&Action=U&BUSINESS_UNIT=POUZL&UZ_WO_ID=${t}&TargetFrameName=None`;
+      twRegels = regels;
       body.innerHTML = regels.map(rg => `
-        <tr style="border-bottom:1px solid #eef0f6;">
+        <tr data-log style="border-bottom:1px solid #eef0f6;">
           <td style="padding:8px 10px;white-space:nowrap;color:var(--muted);">${escHTML(rg.datum)}</td>
           <td style="padding:8px 10px;white-space:nowrap;font-weight:600;">${escHTML(rg.t_nummer)}</td>
           <td style="padding:8px 10px;white-space:nowrap;font-weight:600;">${escHTML(rg.verkortingsnummer) || "—"}</td>
@@ -577,7 +601,9 @@
             ${rg.wo_id ? `<a href="${url(rg.wo_id)}" target="_blank" style="color:var(--accent);font-weight:600;text-decoration:none;">${escHTML(rg.wo_id)}</a>` : "—"}
           </td>
           <td style="padding:8px 10px;white-space:nowrap;color:var(--muted);">${escHTML(rg.gebruiker) || "—"}</td>
-        </tr>`).join("");
+        </tr>`).join("") +
+        `<tr id="tw-log-niets" style="display:none;"><td colspan="7" style="padding:16px 10px;color:var(--muted);text-align:center;">Geen werkorders voor dit toestel</td></tr>`;
+      filterTwLog();
     } catch (e) {
       body.innerHTML = `<tr><td colspan="7" style="padding:16px 10px;color:var(--muted);text-align:center;">Log kon niet geladen worden</td></tr>`;
     }

@@ -10,6 +10,7 @@ historiek).
 ### Snelle werkorder — roepnaam in het logboek
 - Het logboek toont naast het T-nummer nu ook de roepnaam (verkortingsnummer).
   Oudere regels en ingaves met een rechtstreeks T-nummer tonen "—".
+- Filterveld boven het logboek: toont enkel de regels van één roepnaam (of T-nummer).
 - Eenmalig script `vul_roepnamen.py` vult de roepnaam aan bij bestaande regels.
 - Wordt het invoerveld gewijzigd, dan moet het toestel opnieuw opgezocht worden.
 
